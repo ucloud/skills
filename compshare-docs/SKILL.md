@@ -101,20 +101,36 @@ fi
 
 本 skill 只查文档、确认参数。真实调用走 `ucloud-cli` skill 的 `ucloud api --local-file` 路径。
 
-**一次性 profile 准备**（AK/SK 取自 **CompShare 控制台**，非 UCloud 控制台）：
+### 第 1 步：发现 CompShare profile
+
+```bash
+python3 -c "import json,os; d=json.load(open(os.path.expanduser('~/.ucloud/config.json'))); [print(('*' if p.get('active') else ' '), p.get('profile'), '|', p.get('base_url','-')) for p in d if 'compshare' in (p.get('base_url') or '').lower()]" 2>/dev/null
+```
+
+输出形如 `* compshare-prod | https://api.compshare.cn/`，`*` 表示当前 active。按数量分支：
+
+- **0 个**（含 `~/.ucloud/config.json` 不存在）：用户首次使用，走第 2 步建 profile
+- **1 个**：用它。若 `*` 不在它上，调用前 `ucloud config --profile <name> --active true` 切到 active
+- **N 个**：**必须反问用户**用哪个（"你有 `compshare-prod`、`compshare-dev`，这次用哪个？"），不要凭名字猜。确认后同 1 个的逻辑切 active
+
+### 第 2 步：profile 准备（仅 0 个时执行）
+
+AK/SK 取自 **CompShare 控制台**（非 UCloud 控制台）：
 
 ```bash
 ucloud config add \
-  --profile compshare \
+  --profile <用户给的名字，默认 compshare> \
   --public-key <CompShare-PublicKey> \
   --private-key <CompShare-PrivateKey> \
   --base-url https://api.compshare.cn/ \
   --active true
 ```
 
-⚠ **必须 `--active true`**。`ucloud` CLI 的 `-p` 只切换 credentials 不切换 `base_url`，非 active profile 即使指定 `-p` 也会把请求发到默认 endpoint，签名 171 失败。若用户原有 UCloud profile 是 active，会被覆盖——告知用户："compshare profile 现在是默认，要用 UCloud 时跑 `ucloud config update --profile <ucloud-profile> --active true` 切回。"
+⚠ `ucloud` CLI 的 `-p` 只切换 credentials 不切换 `base_url`，非 active profile 即使 `-p` 也会发到默认 endpoint 并签名 171 失败。**所以 CompShare profile 必须 active**。若覆盖了用户原 UCloud profile，告知："`<name>` 现在是默认，要用 UCloud 时跑 `ucloud config --profile <ucloud-name> --active true` 切回。"
 
-**调用模板**（JSON 只放 Action 和业务参数，CLI 自动加 PublicKey / Signature）：
+### 第 3 步：调用
+
+JSON 只放 Action 和业务参数，CLI 自动加 PublicKey / Signature：
 
 ```bash
 echo '{"Action":"<ActionName>", ...}' > /tmp/req.json
