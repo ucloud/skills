@@ -109,16 +109,16 @@ ucloud config add \
   --public-key <CompShare-PublicKey> \
   --private-key <CompShare-PrivateKey> \
   --base-url https://api.compshare.cn/ \
-  --active false
+  --active true
 ```
 
-`--active false`：避免覆盖用户当前激活的 UCloud profile，调用时显式 `-p compshare`。
+⚠ **必须 `--active true`**。`ucloud` CLI 的 `-p` 只切换 credentials 不切换 `base_url`，非 active profile 即使指定 `-p` 也会把请求发到默认 endpoint，签名 171 失败。若用户原有 UCloud profile 是 active，会被覆盖——告知用户："compshare profile 现在是默认，要用 UCloud 时跑 `ucloud config update --profile <ucloud-profile> --active true` 切回。"
 
 **调用模板**（JSON 只放 Action 和业务参数，CLI 自动加 PublicKey / Signature）：
 
 ```bash
 echo '{"Action":"<ActionName>", ...}' > /tmp/req.json
-ucloud -p compshare api --local-file /tmp/req.json
+ucloud api --local-file /tmp/req.json
 ```
 
 **调用约定**：
