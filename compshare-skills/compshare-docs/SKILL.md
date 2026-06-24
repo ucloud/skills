@@ -1,6 +1,6 @@
 ---
 name: compshare-docs
-description: 当用户明确提及 CompShare / 优云算力 / 算力共享平台 / api.compshare.cn 或询问 CompShare 平台的具体 API、GPU 实例操作、镜像、账户账单、模型服务（modelverse）等问题时使用。覆盖 CompShare 全部产品文档（API/操作指南/账户/模型服务/概览/协议）。普通 UCloud 产品（UHost/ULB/UDB 等非 CompShare）的问题不触发；用户已知 Action 想真实调用时也不触发（走 ucloud-api-invoker）。
+description: 当用户明确提及 CompShare / 优云算力 / 算力共享平台 / api.compshare.cn 或询问 CompShare 平台的具体 API、GPU 实例操作、镜像、账户账单、模型服务（modelverse）等问题时使用。覆盖 CompShare 全部产品文档（API/操作指南/账户/模型服务/概览/协议）。普通 UCloud 产品（UHost/ULB/UDB 等非 CompShare）的问题不触发。真实 API 调用由 `ucloud-cli` skill 执行，本 skill 负责查文档、确认参数、组装 payload。
 ---
 
 # CompShare（优云算力）文档查询
@@ -97,15 +97,38 @@ fi
 4. **响应示例中的可用区/规格数据** 是历史快照，不是当前实时值——明确告诉用户"这是示例，实时数据需调 API"
 5. **同步失败时禁止凭记忆作答**
 
-## 与 ucloud-api-invoker 的衔接
+## 真实 API 调用：交给 ucloud-cli skill
 
-| 用户意图 | 衔接方式 |
-|---------|---------|
-| 只问文档 / 概念 / 参数 | 仅本 skill，不调 invoker |
-| **读类操作**（"列一下我的实例"、"查 xxx 详情"）| **自动**串联：查文档 → 调 invoker（用 CompShare profile）→ 展示结果。无需用户中间确认 |
-| **写类操作**（Create / Modify / Stop / Reboot / Reset / Terminate / Delete / Release）| 查文档 → 列必填参数 → 复述要做的事 → **等用户明确确认**才调 invoker |
+本 skill 只查文档、确认参数。真实调用走 `ucloud-cli` skill 的 `ucloud api --local-file` 路径。
 
-**实例 ID 歧义**：`uhost-xxx` 在 UCloud 标准 UHost 和 CompShare 两边格式相同。若用户没说明平台但提供了 `uhost-xxx`，**必须反问**或按上下文（用户提了 CompShare/优云算力等关键词）判断。**不要凭格式猜测，会拿到错账号的数据**。
+**一次性 profile 准备**（AK/SK 取自 **CompShare 控制台**，非 UCloud 控制台）：
+
+```bash
+ucloud config add \
+  --profile compshare \
+  --public-key <CompShare-PublicKey> \
+  --private-key <CompShare-PrivateKey> \
+  --base-url https://api.compshare.cn/ \
+  --active false
+```
+
+`--active false`：避免覆盖用户当前激活的 UCloud profile，调用时显式 `-p compshare`。
+
+**调用模板**（JSON 只放 Action 和业务参数，CLI 自动加 PublicKey / Signature）：
+
+```bash
+echo '{"Action":"<ActionName>", ...}' > /tmp/req.json
+ucloud -p compshare api --local-file /tmp/req.json
+```
+
+**调用约定**：
+
+| 操作类型 | 衔接 |
+|---|---|
+| 读类（Describe / List / Get） | 自动调用 |
+| 写类（Create / Modify / Stop / Reboot / Reset / Terminate / Delete / Release） | 复述要做的事 → 等用户确认才调用 |
+
+**实例 ID 歧义**：`uhost-xxx` 在 UCloud 标准 UHost 和 CompShare 两边格式相同。用户没说明平台但提供了 `uhost-xxx`，**必须反问**——选错 profile 会拿到错账号的数据。
 
 ## 失败处理
 

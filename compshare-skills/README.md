@@ -4,10 +4,9 @@
 
 ## 包含的 skill
 
-| Skill | 用途 |
-|-------|------|
-| [`compshare-docs`](./compshare-docs) | 引导 AI 通过本地文档仓库回答 CompShare 平台问题（API / 操作指南 / 账户 / 模型服务），避免凭印象给出错误的 Action / 参数 / 步骤。文档源：[BennielAllan/compshare-docs](https://github.com/BennielAllan/compshare-docs)。 |
-| [`ucloud-api-invoker`](./ucloud-api-invoker) | 通过本地 `invoker.py` 完成 UCloud / CompShare OpenAPI 的签名与 HTTP 调用，profile 路由到 `api.ucloud.cn` 或 `api.compshare.cn`。Action 与参数应来自 `compshare-docs` / `ucloud-api-docs` 的查询结果。 |
+- [`compshare-docs`](./compshare-docs)：引导 AI 通过本地文档仓库回答 CompShare 平台问题（API / 操作指南 / 账户 / 模型服务），避免凭印象给出错误的 Action / 参数 / 步骤。文档源：[BennielAllan/compshare-docs](https://github.com/BennielAllan/compshare-docs)。
+
+真实 API 调用由本仓库的 [`ucloud-cli`](../ucloud-cli) skill 通过 `ucloud api --local-file` 完成（CompShare profile 用 `--base-url https://api.compshare.cn/` 创建）。
 
 ## 使用示例
 
