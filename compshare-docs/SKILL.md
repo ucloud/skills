@@ -104,30 +104,17 @@ fi
 ### 第 1 步：发现 CompShare profile
 
 ```bash
-python3 -c "
-import json, os
-try:
-    d = json.load(open(os.path.expanduser('~/.ucloud/config.json')))
-except FileNotFoundError:
-    d = []
-for p in d:
-    name = p.get('profile') or p.get('Profile')
-    base = (p.get('base_url') or p.get('BaseURL') or '').lower()
-    active = p.get('active') or p.get('Active')
-    legacy = 'Profile' in p
-    if 'compshare' in base:
-        print(('*' if active else ' '), name, '|', base, '[legacy]' if legacy else '')
-"
+ucloud config list 2>/dev/null
 ```
 
-输出形如 `* compshare-prod | https://api.compshare.cn/`，`*` 表示当前 active；`[legacy]` 表示是非 `ucloud config add` 写出的 PascalCase 老 schema，**ucloud CLI 读不了**，必须重建。
+从输出中找 `BaseURL` 列含 `compshare` 的行（`Active` 列是 `true` 即当前 active）。按数量分支：
 
-按数量分支：
+- **0 个**：用户首次使用，走第 2 步建 profile
+- **1 个 + Active=true**：直接用
+- **1 个 + Active=false**：调用前 `ucloud config --profile <name> --active true` 切 active
+- **N 个**：**必须反问用户**用哪个（"你有 `compshare-prod`、`compshare-dev`，这次用哪个？"），不要凭名字猜；选完后同上切 active
 
-- **0 个**（含 `~/.ucloud/config.json` 不存在）：用户首次使用，走第 2 步建 profile
-- **1 个 + 无 [legacy]**：用它。若 `*` 不在它上，调用前 `ucloud config --profile <name> --active true` 切到 active
-- **1 个 + 有 [legacy]**：告知用户"现有 profile 是老 schema，需要重建"，走第 2 步用相同名字覆盖（`ucloud config add` 会 upsert）
-- **N 个**：**必须反问用户**用哪个（"你有 `compshare-prod`、`compshare-dev`，这次用哪个？"），不要凭名字猜；选完后若是 `[legacy]` 同上重建，否则切 active
+⚠ 若某行 `Profile` 有名字但 `BaseURL` 列为空，说明该 profile 不是 `ucloud config add` 写的（手工 JSON 或老工具留的 PascalCase schema），ucloud CLI 读不了——告知用户用第 2 步同名重建覆盖（`ucloud config add` 会 upsert）。
 
 ### 第 2 步：profile 准备（仅 0 个时执行）
 
