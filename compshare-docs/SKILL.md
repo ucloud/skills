@@ -115,7 +115,7 @@ python3 -c "import json,os; d=json.load(open(os.path.expanduser('~/.ucloud/confi
 
 ### 第 2 步：profile 准备（仅 0 个时执行）
 
-AK/SK 取自 **CompShare 控制台**（非 UCloud 控制台）：
+AK/SK 取自 **CompShare 控制台**（非 UCloud 控制台）的 API 密钥管理页：**https://console.compshare.cn/uaccount/api_manage** 。引导用户打开此链接复制 PublicKey 和 PrivateKey 给你。
 
 ```bash
 ucloud config add \
