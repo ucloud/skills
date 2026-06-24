@@ -90,7 +90,7 @@ ucloud config list 2>/dev/null
 - **0 个**：用户首次使用，走第 2 步建 profile
 - **1 个 + Active=true**：直接用
 - **1 个 + Active=false**：调用前 `ucloud config --profile <name> --active true` 切 active
-- **N 个**：**必须反问用户**用哪个，不要凭名字猜；选完后同上切 active
+- **N 个**：**必须反问用户**用哪个，不要凭名字猜——**即使其中一个已 Active=true 也不可自动用**（多 profile 说明用户至少有 prod/dev 等不同意图，费用 / 数据差别可能很大）。选完后同上切 active
 
 ⚠ 若某行 `Profile` 有名字但 `BaseURL` 列为空，说明是非 `ucloud config add` 写的 schema（手工 JSON 或老工具），CLI 读不了——告知用户用第 2 步同名重建覆盖（`ucloud config add` 会 upsert）。
 
@@ -123,7 +123,7 @@ ucloud api --local-file /tmp/req.json
 | 操作类型 | 衔接 |
 |---|---|
 | 读类（Describe / List / Get） | 自动调用 |
-| 写类（Create / Modify / Stop / Reboot / Reset / Terminate / Delete / Release） | 复述要做的事 → 等用户确认才调用 |
+| 写类（Create / Modify / Stop / Reboot / Reset / Terminate / Delete / Release） | 若文档"使用限制"段有前置状态要求（如 Terminate 需 Stopped）→ **先调对应 Describe 自动验证**；然后复述要做的事 → 等用户确认才调用 |
 
 **实例 ID 歧义**：`uhost-xxx` 在 UCloud UHost 和 CompShare 格式相同。用户提供 `uhost-xxx` 但没说明平台 → **必须反问**，选错 profile 会拿到错账号数据。
 
