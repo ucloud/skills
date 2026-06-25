@@ -90,17 +90,23 @@ ucloud config list 2>/dev/null
 - **0 个**：用户首次使用，走第 2 步建 profile
 - **1 个 + Active=true**：直接用
 - **1 个 + Active=false**：调用前 `ucloud config --profile <name> --active true` 切 active
-- **N 个**：**必须反问用户**用哪个，不要凭名字猜——**即使其中一个已 Active=true 也不可自动用**（多 profile 说明用户至少有 prod/dev 等不同意图，费用 / 数据差别可能很大）。选完后同上切 active
+- **N 个**：**必须反问用户**用哪个，不要凭名字猜——**即使其中一个已 Active=true 也不可自动用**（多 profile 说明用户至少有不同意图，费用 / 数据差别可能很大）。选完后同上切 active
 
 ⚠ 若某行 `Profile` 有名字但 `BaseURL` 列为空，说明是非 `ucloud config add` 写的 schema（手工 JSON 或老工具），CLI 读不了——告知用户用第 2 步同名重建覆盖（`ucloud config add` 会 upsert）。
 
 ### 第 2 步：profile 准备（仅 0 个时执行）
 
-AK/SK 取自 **CompShare 控制台**（非 UCloud 控制台）的 API 密钥管理页：**https://console.compshare.cn/uaccount/api_manage** 。引导用户打开链接复制 PublicKey 和 PrivateKey 给你。
+向用户索取 3 项（**全部必须问，不要默认 / 不要拍脑袋**）：
+
+1. **profile 名称**：用户自定义（如 `myaccount`、`team-a`）。**不要默认 `compshare` / `compshare-prod` 等本文档示例中出现过的名字**——那些只是示例，不是模板
+2. **PublicKey**
+3. **PrivateKey**
+
+AK/SK 取自 **CompShare 控制台**（非 UCloud 控制台）的 API 密钥管理页：**https://console.compshare.cn/uaccount/api_manage** 。引导用户打开链接复制。
 
 ```bash
 ucloud config add \
-  --profile <用户给的名字，默认 compshare> \
+  --profile <用户给的名字> \
   --public-key <CompShare-PublicKey> \
   --private-key <CompShare-PrivateKey> \
   --base-url https://api.compshare.cn/ \
