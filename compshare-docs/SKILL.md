@@ -23,51 +23,22 @@ fi
 
 失败时 `rm -rf /tmp/compshare-docs` 重跑；仍失败 → 如实告知用户错误 + 仓库地址，**不要凭记忆作答**。
 
-## 第 1 步：归类
+## 第 1 步：通过 README 找文件
 
-按下表确定一级目录（必要时读 `/tmp/compshare-docs/pages/_meta.json` 复核）：
+```
+Read /tmp/compshare-docs/README.md
+```
 
-| 用户意图 | 目录 |
-|---------|------|
-| API / 接口 / Action 名 | `gpus/` |
-| 创建/登录/磁盘/防火墙/镜像/计费 操作 | `operation/` |
-| 账号 / 账单 / 团队管理 | `uaccount/` |
-| 模型 API 服务（modelverse） | `modelverse/` |
-| 平台介绍 / 产品概念 / 会员 | `overview/` |
-| 服务协议 / SLA | `serviceagreement/` |
+README 是带层级 TOC 的导航源（6 大类，含 `<key>.md` ↔ ActionName 命名规律说明）。按用户意图扫对应 section，点链接直接 Read 目标 `.md`——**不要 `ls` 验证**，README 是文档维护方维护的真相源。
 
-概念性问题（如"有几种镜像类型"）优先 `operation/`，API 细节在 `gpus/`，必要时两边都看。
+- **候选 >1**：口语化请求常对应多 Action（如"看看我的镜像"对应 6 个 `Describe*Image*`：自制 / 收藏 / 发布到社区 / 别人共享 / 平台官方 / 社区库）。**禁止瞎挑**，先列 2-3 条候选让用户选
+- **没找到**：告知"在 README 里没找到 `<关键词>` 相关条目"，按用户意图列同类候选
 
-## 第 2 步：定位文件
+## 第 2 步：读文件提取
 
-读 `pages/<category>/_meta.json`：键是叶子文件 → 直接 Read `<key>.md(x)`；键是子目录 → 再读一层 `_meta.json`。
+**API 文档** (`pages/gpus/<sub>/<action>.md`)：ActionName → 接口说明 / 使用限制 → 请求参数表（名称/类型/必填）→ GPU 类型列表（如有）→ 响应参数 → 请求/响应示例。
 
-**命名规律**：`gpus/<sub>/<key>.md` 的 `<key>` 全小写 ↔ ActionName PascalCase（`createcompshareinstance` ↔ `CreateCompShareInstance`）。
-
-**典型路径速查**（命中后直接 Read，不要 `ls` 验证）：
-
-| 用户问题 | 路径 |
-|---------|------|
-| 创建 GPU 实例 API | `gpus/instance/createcompshareinstance.md` |
-| 列实例 / 查实例 API | `gpus/instance/describecompshareinstance.md` |
-| 可用机型规格 API | `gpus/instance/describeavailablecompshareinstancetypes.md` |
-| 可用区列表 API | `gpus/instance/describecomparesupportzone.md` |
-| 错误码 | `gpus/compshareerrorcode.md` |
-| API 接口范例 | `gpus/operationexample.md` |
-| 怎么登录实例 | `operation/gpu/logininstance.md` |
-| 怎么创建实例（控制台） | `operation/gpu/createresources.md` |
-| 抢占式实例 | `operation/gpuspot/gpuspot.md` |
-| 镜像类型概念 | `operation/image/imagecommunity.md` |
-
-候选 >1 → 列 2-3 条让用户选；找不到 → 告知"在 `pages/<category>/` 下没找到"，列同目录候选给用户挑。
-
-## 第 3 步：读文件提取
-
-**API 文档** (`gpus/<sub>/<action>.md`)：ActionName → 接口说明 / 使用限制 → 请求参数表（名称/类型/必填）→ GPU 类型列表（如有）→ 响应参数 → 请求/响应示例。
-
-**操作指南** (`operation/`)：按 `##` 小节复述；截图链接说"详见控制台截图"，不复述 URL。
-
-**多 Action 候选歧义**：口语化请求（"看看我的镜像""查我的实例"）常对应多 Action。例如镜像查询 6 个：`DescribeCompShareImages / DescribeCompShareCustomImages / DescribeFavoriteImages / DescribeSelfCommunityImages / DescribeCompShareSharingImages / DescribeCommunityImages`。**禁止瞎挑**，先列候选反问（"自制 / 收藏 / 发布到社区 / 别人共享 / 平台官方 — 你想看哪种？"）。
+**操作指南** (`pages/operation/`)：按 `##` 小节复述；截图链接说"详见控制台截图"，不复述 URL。
 
 ## 反幻觉规则
 
@@ -133,4 +104,4 @@ ucloud api --local-file /tmp/req.json
 
 **实例 ID 歧义**：`uhost-xxx` 在 UCloud UHost 和 CompShare 格式相同。用户提供 `uhost-xxx` 但没说明平台 → **必须反问**，选错 profile 会拿到错账号数据。
 
-**常见错误码**：`171 Signature VerifyAC Error` → AK/SK 错或 endpoint 错（去 https://console.compshare.cn/uaccount/api_manage 核对）。其他错误码查 `gpus/compshareerrorcode.md`。
+**常见错误码**：`171 Signature VerifyAC Error` → AK/SK 错或 endpoint 错（去 https://console.compshare.cn/uaccount/api_manage 核对）。其他错误码查 `pages/gpus/compshareerrorcode.md`。
