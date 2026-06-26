@@ -1,9 +1,9 @@
 ---
 name: compshare-docs
-description: 当用户明确提及 CompShare / 优云算力 / 算力共享平台 / api.compshare.cn 或询问 CompShare 平台的具体 API、GPU 实例操作、镜像、账户账单、模型服务（modelverse）等问题时使用。覆盖 CompShare 全部产品文档（API/操作指南/账户/模型服务/概览/协议）。普通 UCloud 产品（UHost/ULB/UDB 等非 CompShare）的问题不触发。真实 API 调用由 `ucloud-cli` skill 执行，本 skill 负责查文档、确认参数、组装 payload。
+description: 当用户明确提及 CompShare / 优云智算 / 算力共享平台 / api.compshare.cn 或询问 CompShare 平台的具体 API、GPU 实例操作、镜像、账户账单、模型服务（modelverse）等问题时使用。覆盖 CompShare 全部产品文档（API/操作指南/账户/模型服务/概览/协议）。普通 UCloud 产品（UHost/ULB/UDB 等非 CompShare）的问题不触发。真实 API 调用由 `ucloud-cli` skill 执行，本 skill 负责查文档、确认参数、组装 payload。
 ---
 
-# CompShare（优云算力）文档查询
+# CompShare（优云智算）文档查询
 
 引导 AI 通过本地文档仓库回答 CompShare 问题，避免凭印象给出错误的 Action / 参数 / 步骤。
 
